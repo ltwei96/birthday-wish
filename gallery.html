@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>清风留影</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <canvas id="starCanvas"></canvas>
+
+  <main class="page gallery-page">
+    <div class="shooting-star star-one"></div>
+    <div class="shooting-star star-two"></div>
+
+    <section class="section-card">
+      <p class="small-label">★ 时光留痕，皆是美好回忆 ★</p>
+
+      <h1 class="page-title">清风留影</h1>
+
+      <div class="gold-divider center">
+        <span></span>
+        <b>✦</b>
+        <span></span>
+      </div>
+
+      <p class="page-subtitle">
+        愿这些瞬间，收藏今天最真诚的生日祝福。
+      </p>
+
+      <div class="photo-grid">
+        <article class="photo-card" data-title="向阳而生" data-desc="每一刻，都值得被温柔记录。">
+          <img src="images/photo1.jpeg" alt="photo1" />
+          <h3>向阳而生</h3>
+          <p>每一刻，都值得被温柔记录。</p>
+        </article>
+
+        <article class="photo-card" data-title="逐梦山海" data-desc="心之所向，步履抵达。">
+          <img src="images/photo2.jpeg" alt="photo2" />
+          <h3>逐梦山海</h3>
+          <p>心之所向，步履抵达。</p>
+        </article>
+
+        <article class="photo-card" data-title="勇敢追光" data-desc="前路所愿，扶摇星光。">
+          <img src="images/photo3.jpeg" alt="photo3" />
+          <h3>勇敢追光</h3>
+          <p>前路所愿，扶摇星光。</p>
+        </article>
+
+        <article class="photo-card" data-title="拾光前行" data-desc="逐光而行, 未来可期。">
+          <img src="images/photo4.jpeg" alt="photo4" />
+          <h3>拾光前行</h3>
+          <p>逐光而行,未来可期。</p>
+        </article>
+      </div>
+
+      <a href="blessing.html" class="main-btn next-btn">
+        ✨ 送上祝福
+        <span>›</span>
+      </a>
+    </section>
+  </main>
+
+  <div class="photo-modal" id="photoModal">
+    <button class="close-photo" id="closePhoto">×</button>
+
+    <div class="photo-modal-content">
+      <img id="modalImg" src="" alt="preview" />
+      <h3 id="modalTitle"></h3>
+      <p id="modalDesc"></p>
+    </div>
+  </div>
+
+
+  <audio id="bgMusic" src="audio/birthday_music.mp3" autoplay loop preload="auto"></audio>
+  <button class="music-btn" id="musicBtn">♫ 播放音乐</button>
+
+  <script src="script.js"></script>
+</body>
+</html>
