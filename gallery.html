@@ -30,28 +30,28 @@
       </p>
 
       <div class="photo-grid">
-        <article class="photo-card" data-title="向阳而生" data-desc="每一刻，都值得被温柔记录。">
-          <img src="images/photo1.jpeg" alt="photo1" />
+        <article class="photo-card" data-title="向阳而生" data-desc="每一刻，都值得被温柔记录。" role="button" tabindex="0" aria-haspopup="dialog" aria-label="查看照片：向阳而生">
+          <img src="images/photo1.jpeg" alt="向阳而生的回忆照片" loading="lazy" decoding="async" />
           <h3>向阳而生</h3>
           <p>每一刻，都值得被温柔记录。</p>
         </article>
 
-        <article class="photo-card" data-title="逐梦山海" data-desc="心之所向，步履抵达。">
-          <img src="images/photo2.jpeg" alt="photo2" />
+        <article class="photo-card" data-title="逐梦山海" data-desc="心之所向，步履抵达。" role="button" tabindex="0" aria-haspopup="dialog" aria-label="查看照片：逐梦山海">
+          <img src="images/photo2.jpeg" alt="逐梦山海的回忆照片" loading="lazy" decoding="async" />
           <h3>逐梦山海</h3>
           <p>心之所向，步履抵达。</p>
         </article>
 
-        <article class="photo-card" data-title="勇敢追光" data-desc="前路所愿，扶摇星光。">
-          <img src="images/photo3.jpeg" alt="photo3" />
+        <article class="photo-card" data-title="勇敢追光" data-desc="前路所愿，扶摇星光。" role="button" tabindex="0" aria-haspopup="dialog" aria-label="查看照片：勇敢追光">
+          <img src="images/photo3.jpeg" alt="勇敢追光的回忆照片" loading="lazy" decoding="async" />
           <h3>勇敢追光</h3>
           <p>前路所愿，扶摇星光。</p>
         </article>
 
-        <article class="photo-card" data-title="拾光前行" data-desc="逐光而行, 未来可期。">
-          <img src="images/photo4.jpeg" alt="photo4" />
+        <article class="photo-card" data-title="拾光前行" data-desc="逐光而行，未来可期。" role="button" tabindex="0" aria-haspopup="dialog" aria-label="查看照片：拾光前行">
+          <img src="images/photo4.jpeg" alt="拾光前行的回忆照片" loading="lazy" decoding="async" />
           <h3>拾光前行</h3>
-          <p>逐光而行,未来可期。</p>
+          <p>逐光而行，未来可期。</p>
         </article>
       </div>
 
@@ -62,11 +62,11 @@
     </section>
   </main>
 
-  <div class="photo-modal" id="photoModal">
-    <button class="close-photo" id="closePhoto">×</button>
+  <div class="photo-modal" id="photoModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle" aria-describedby="modalDesc">
+    <button class="close-photo" id="closePhoto" type="button" aria-label="关闭照片预览">×</button>
 
     <div class="photo-modal-content">
-      <img id="modalImg" src="" alt="preview" />
+      <img id="modalImg" src="" alt="" />
       <h3 id="modalTitle"></h3>
       <p id="modalDesc"></p>
     </div>
@@ -74,7 +74,7 @@
 
 
   <audio id="bgMusic" src="audio/birthday_music.mp3" autoplay loop preload="auto"></audio>
-  <button class="music-btn" id="musicBtn">♫ 播放音乐</button>
+  <button class="music-btn" id="musicBtn" type="button" aria-pressed="false">♫ 播放音乐</button>
 
   <script src="script.js"></script>
 </body>

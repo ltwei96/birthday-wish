@@ -27,14 +27,11 @@
       </div>
 
       <div class="letter-image-box">
-        <img src="images/letter.png" alt="安鼓师兄生日祝福信" />
+        <img src="images/letter.png" alt="安鼓师兄生日祝福信" loading="lazy" decoding="async" />
       </div>
 
       <div class="typewriter-box">
-        <p
-          id="typewriterText"
-          data-text="亲爱的安鼓师兄，生日快乐！愿您在新的一岁里，继续心怀热爱，奔赴山海。愿您一路有光，眼中有星，脚下有路，身边有暖。愿所有努力都有回应，所有坚持都有收获，所有期待都慢慢实现。愿您不止今天快乐，而是岁岁年年，平安喜乐，福慧增长，万事胜意。"
-        ></p>
+        <p id="typewriterText">亲爱的安鼓师兄，生日快乐！愿您在新的一岁里，继续心怀热爱，奔赴山海。愿您一路有光，眼中有星，脚下有路，身边有暖。愿所有努力都有回应，所有坚持都有收获，所有期待都慢慢实现。愿您不止今天快乐，而是岁岁年年，平安喜乐，福慧增长，万事胜意。</p>
       </div>
 
       <div class="blessing-final">
@@ -55,13 +52,17 @@
         <a href="index.html" class="outline-btn">
           回到首页
         </a>
+
+        <a href="qr.html" class="outline-btn">
+          分享二维码
+        </a>
       </div>
     </section>
   </main>
 
 
   <audio id="bgMusic" src="audio/birthday_music.mp3" autoplay loop preload="auto"></audio>
-  <button class="music-btn" id="musicBtn">♫ 播放音乐</button>
+  <button class="music-btn" id="musicBtn" type="button" aria-pressed="false">♫ 播放音乐</button>
 
   <script src="script.js"></script>
 </body>

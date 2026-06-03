@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", function () {
   initPhotoModal();
   initBlessingTyping();
   initBackgroundMusic();
+  initQrPage();
 });
 
 function initStarCanvas() {
@@ -10,13 +11,21 @@ function initStarCanvas() {
   if (!canvas) return;
 
   const ctx = canvas.getContext("2d");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let stars = [];
   let width = 0;
   let height = 0;
+  let animationFrame = null;
 
   function resize() {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * pixelRatio);
+    canvas.height = Math.floor(height * pixelRatio);
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
     const total = Math.floor((width * height) / 8500);
     stars = [];
@@ -61,13 +70,23 @@ function initStarCanvas() {
       }
     }
 
-    requestAnimationFrame(draw);
+    if (!reduceMotion && !document.hidden) {
+      animationFrame = requestAnimationFrame(draw);
+    }
   }
 
   resize();
   draw();
 
   window.addEventListener("resize", resize);
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      cancelAnimationFrame(animationFrame);
+    } else if (!reduceMotion) {
+      draw();
+    }
+  });
 }
 
 function initPhotoModal() {
@@ -77,28 +96,65 @@ function initPhotoModal() {
   const modalDesc = document.getElementById("modalDesc");
   const closeBtn = document.getElementById("closePhoto");
   const cards = document.querySelectorAll(".photo-card");
+  let lastFocusedElement = null;
 
   if (!modal || !modalImg || !modalTitle || !modalDesc || !closeBtn || !cards.length) return;
 
+  function openModal(card) {
+    const img = card.querySelector("img");
+    if (!img) return;
+
+    lastFocusedElement = card;
+    modalImg.src = img.src;
+    modalImg.alt = img.alt;
+    modalTitle.textContent = card.dataset.title || "清风留影";
+    modalDesc.textContent = card.dataset.desc || "愿这一刻成为美好的生日记忆。";
+
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    closeBtn.focus();
+  }
+
+  function closeModal() {
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+
+    if (lastFocusedElement) {
+      lastFocusedElement.focus();
+    }
+  }
+
   cards.forEach(function (card) {
     card.addEventListener("click", function () {
-      const img = card.querySelector("img");
+      openModal(card);
+    });
 
-      modalImg.src = img.src;
-      modalTitle.textContent = card.dataset.title || "清风留影";
-      modalDesc.textContent = card.dataset.desc || "愿这一刻成为美好的生日记忆。";
-
-      modal.classList.add("show");
+    card.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openModal(card);
+      }
     });
   });
 
-  closeBtn.addEventListener("click", function () {
-    modal.classList.remove("show");
-  });
+  closeBtn.addEventListener("click", closeModal);
 
   modal.addEventListener("click", function (event) {
     if (event.target === modal) {
-      modal.classList.remove("show");
+      closeModal();
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (!modal.classList.contains("show")) return;
+
+    if (event.key === "Escape") {
+      closeModal();
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      closeBtn.focus();
     }
   });
 }
@@ -109,11 +165,18 @@ function initBlessingTyping() {
 
   if (!textElement) return;
 
-  const fullText = textElement.dataset.text || "";
+  const fullText = textElement.textContent.trim();
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let timer = null;
 
   function startTyping() {
     clearInterval(timer);
+
+    if (reduceMotion) {
+      textElement.textContent = fullText;
+      return;
+    }
+
     textElement.textContent = "";
 
     let index = 0;
@@ -138,6 +201,8 @@ function initBlessingTyping() {
 }
 
 function launchConfetti(amount) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
   const colors = ["#f4c56a", "#ffe4a3", "#7a58ff", "#ffffff", "#3e8bff", "#ff9bcb"];
 
   for (let i = 0; i < amount; i++) {
@@ -167,7 +232,6 @@ function initBackgroundMusic() {
 
   const STORAGE_KEY = "birthdayMusicState";
   let saveTimer = null;
-  let isRestoring = true;
 
   music.volume = 0.45;
   music.loop = true;
@@ -186,20 +250,25 @@ function initBackgroundMusic() {
 
     const state = {
       time: music.currentTime,
-      paused: music.paused,
       updatedAt: Date.now()
     };
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+      // Storage can be unavailable in private browsing or restricted contexts.
+    }
   }
 
   function updateButton() {
     if (music.paused) {
       musicBtn.textContent = "♫ 播放音乐";
       musicBtn.classList.remove("playing");
+      musicBtn.setAttribute("aria-pressed", "false");
     } else {
       musicBtn.textContent = "❚❚ 暂停音乐";
       musicBtn.classList.add("playing");
+      musicBtn.setAttribute("aria-pressed", "true");
     }
   }
 
@@ -216,7 +285,6 @@ function initBackgroundMusic() {
       }
     }
 
-    isRestoring = false;
   }
 
   function tryPlayMusic() {
@@ -233,12 +301,7 @@ function initBackgroundMusic() {
   music.addEventListener("loadedmetadata", function () {
     restoreTime();
 
-    const state = readState();
-
-    // 如果上一页音乐正在播放，下一页会从原来的位置继续尝试播放
-    if (state.paused === false) {
-      tryPlayMusic();
-    }
+    tryPlayMusic();
   });
 
   music.addEventListener("play", function () {
@@ -246,19 +309,13 @@ function initBackgroundMusic() {
     saveState();
 
     clearInterval(saveTimer);
-    saveTimer = setInterval(saveState, 500);
+    saveTimer = setInterval(saveState, 2000);
   });
 
   music.addEventListener("pause", function () {
     updateButton();
     saveState();
     clearInterval(saveTimer);
-  });
-
-  music.addEventListener("timeupdate", function () {
-    if (!isRestoring) {
-      saveState();
-    }
   });
 
   window.addEventListener("beforeunload", saveState);
@@ -279,17 +336,13 @@ function initBackgroundMusic() {
     });
   }
 
-  if (state.paused === false || state.paused === undefined) {
-    tryPlayMusic();
-  } else {
-    updateButton();
-  }
+  tryPlayMusic();
 
   // 浏览器阻止自动播放时，第一次点击只负责“继续播放”，不会重新从头开始
-  document.addEventListener("click", function firstUserClick() {
-    if (music.paused) {
-      const latestState = readState();
+  function playOnFirstInteraction() {
+    const latestState = readState();
 
+    if (music.paused) {
       if (typeof latestState.time === "number" && latestState.time > 0 && music.duration) {
         try {
           music.currentTime = latestState.time % music.duration;
@@ -298,23 +351,15 @@ function initBackgroundMusic() {
 
       tryPlayMusic();
     }
+  }
 
+  document.addEventListener("click", function firstUserClick() {
+    playOnFirstInteraction();
     document.removeEventListener("click", firstUserClick);
   });
 
   document.addEventListener("touchstart", function firstUserTouch() {
-    if (music.paused) {
-      const latestState = readState();
-
-      if (typeof latestState.time === "number" && latestState.time > 0 && music.duration) {
-        try {
-          music.currentTime = latestState.time % music.duration;
-        } catch (error) {}
-      }
-
-      tryPlayMusic();
-    }
-
+    playOnFirstInteraction();
     document.removeEventListener("touchstart", firstUserTouch);
   });
 
@@ -337,4 +382,29 @@ function initBackgroundMusic() {
   });
 
   updateButton();
+}
+
+function initQrPage() {
+  const copyButton = document.getElementById("copyQrLink");
+  const targetLink = document.getElementById("qrTarget");
+  const copyStatus = document.getElementById("copyStatus");
+
+  if (!copyButton || !targetLink || !copyStatus) return;
+
+  copyButton.addEventListener("click", function () {
+    const url = targetLink.href;
+
+    if (!navigator.clipboard) {
+      copyStatus.textContent = "请长按上方链接进行复制";
+      return;
+    }
+
+    navigator.clipboard.writeText(url)
+      .then(function () {
+        copyStatus.textContent = "链接已复制，可以分享给朋友了";
+      })
+      .catch(function () {
+        copyStatus.textContent = "复制失败，请长按上方链接进行复制";
+      });
+  });
 }
